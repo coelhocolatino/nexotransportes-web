@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
+Disallow: /zonas-almacen.html
 Sitemap: https://nexotransportes.com/sitemap.xml
