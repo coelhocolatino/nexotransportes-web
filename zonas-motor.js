@@ -13,7 +13,9 @@ var ZonasMotor = (function () {
     var s = String(texto || '').toLowerCase()
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '')   // tildes y ñ -> n
       .replace(/\bs\s*\.\s*(l|a)\s*\.?\s*(u\b)?/g, function (m, a, u) { return ' s' + a + (u ? 'u' : '') + ' '; }) // S.L. S.A. S.L.U.
-      .replace(/[^a-z0-9]+/g, ' ');
+      .replace(/[^a-z0-9]+/g, ' ')
+      .replace(/([a-z])(\d)/g, '$1 $2').replace(/(\d)([a-z])/g, '$1 $2')   // «PPI7» = «PPI-7» = «ppi 7»
+      .replace(/(^|\s)(?:rua|calle|c|r)\s+([a-z])(?=\s*$|\s+\d)/g, '$1calle$2');  // «Rúa A» no se queda vacía
     return s.split(' ').filter(function (p) { return p && !QUITAR[p]; }).join(' ');
   }
 
@@ -51,9 +53,12 @@ var ZonasMotor = (function () {
     if (ks[0] === q) return 1;
     for (i = 1; i < ks.length; i++) if (ks[i] === q) return 2;
     var qp = q.split(' ');
-    for (i = 0; i < ks.length; i++) {
+    // Los números (portal, km…) son opcionales: «rua coruña 18» encuentra «Rúa Coruña»
+    var qpLetras = qp.filter(function (p) { return !/^\d+$/.test(p); });
+    for (i = 0; i < ks.length && qpLetras.length; i++) {
       var k = ks[i], kp = k.split(' ');
-      if (qp.every(function (p) { return kp.indexOf(p) >= 0 || (p.length >= 4 && k.indexOf(p) >= 0); })) return 3;
+      var casa = function (p) { return kp.indexOf(p) >= 0 || (p.length >= 4 && k.indexOf(p) >= 0); };
+      if (qpLetras.every(casa) && qp.every(function (p) { return !/^\d+$/.test(p) || casa(p) || !/\d/.test(k); })) return 3;
     }
     for (i = 0; i < ks.length; i++) {
       if (distancia(q, ks[i]) <= tolerancia(q.length)) return 4;
