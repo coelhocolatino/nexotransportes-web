@@ -52,6 +52,8 @@
   .tarjeta .bloque { font-size:15px; letter-spacing:.08em; text-transform:uppercase; opacity:.85; margin:0; }
   .tarjeta .detalle { font-size:19px; margin:0; }
   .tarjeta .detalle small { display:block; font-size:15px; opacity:.85; margin-top:2px; }
+  .lista { margin:0; font-size:13px; color:var(--gris-2); }
+  .lista.mal { color:var(--amarillo); font-weight:600; }
   .tarjeta.vacia { color:var(--gris-1); font-size:18px; text-align:center; }
   .tarjeta.sinzona { background:var(--gris-4); }
   .tarjeta.sinzona .zona { font-size:clamp(36px, 11vw, 60px); }
@@ -89,13 +91,14 @@
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2Z"/></svg>
       </button>
     </div>
+    <p class="lista" id="estadoLista" role="status"></p>
     <div class="tarjeta vacia" id="tarjeta" aria-live="polite">Escribe o di el nombre de la empresa o la calle.</div>
   </section>
 </main>
 
 <p class="pie">NEXO Transportes · uso interno</p>
 
-<script src="zonas-motor.js?v=122b"></script>
-<script src="zonas-almacen.js?v=122b"></script>
+<script src="zonas-motor.js?v=122c"></script>
+<script src="zonas-almacen.js?v=122c"></script>
 </body>
 </html>

@@ -71,20 +71,37 @@
     actualizaDirectorio();
   }
 
+  // Siempre a la vista cuántas calles/empresas tiene el móvil: con la lista vacía no encuentra nada.
+  function estadoLista(texto, mal) {
+    var e = $('estadoLista');
+    e.textContent = texto;
+    e.className = mal ? 'lista mal' : 'lista';
+  }
+  function cuentaLista() { return (dir.filas || []).length; }
+
   function actualizaDirectorio() {
-    llama({ accion: 'directorio', pase: pase(), version: dir.version })
+    estadoLista(cuentaLista() ? 'Lista: ' + cuentaLista() + ' calles y empresas · comprobando…' : 'Descargando la lista…', false);
+    llama({ accion: 'directorio', pase: pase(), version: cuentaLista() ? dir.version : '' })
       .then(function (r) {
-        if (r && r.ok && !r.igual) {
+        if (r && r.ok && !r.igual && Array.isArray(r.filas)) {
           dir = { version: r.version, zonas: r.zonas, filas: r.filas };
-          localStorage.setItem('za_dir', JSON.stringify(dir));
+          try { localStorage.setItem('za_dir', JSON.stringify(dir)); } catch (e) { /* sin espacio: se usa en memoria */ }
           indexaZonas();
-          if (q.value.trim()) pinta(ZonasMotor.busca(q.value, dir.filas), q.value);
-        } else if (r && !r.ok && r.error === 'pase') {
+          if (q.value.trim()) busca(q.value, false);
+          estadoLista('Lista: ' + cuentaLista() + ' calles y empresas', false);
+        } else if (r && r.ok) {
+          estadoLista('Lista: ' + cuentaLista() + ' calles y empresas', !cuentaLista());
+        } else if (r && r.error === 'pase') {
           muestraEntrada('La sesión ha caducado. Entra otra vez.');
+        } else {
+          estadoLista('No se pudo descargar la lista (' + ((r && (r.detalle || r.error)) || 'error') + '). Toca aquí para reintentar.', true);
         }
       })
-      .catch(function () { /* sin red: se sigue con lo guardado en el móvil */ });
+      .catch(function (e) {
+        estadoLista((cuentaLista() ? 'Sin conexión: uso la lista guardada (' + cuentaLista() + ').' : 'No se pudo descargar la lista.') + ' Toca aquí para reintentar.', !cuentaLista());
+      });
   }
+  $('estadoLista').addEventListener('click', actualizaDirectorio);
 
   var espera = null;
   q.addEventListener('input', function () {
