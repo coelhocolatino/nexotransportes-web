@@ -239,9 +239,15 @@
       rec = new Reconocimiento();
       rec.lang = 'es-ES';
       rec.interimResults = false;
-      rec.maxAlternatives = 1;
+      rec.maxAlternatives = 5;
       rec.onresult = function (ev) {
-        var t = ev.results[0][0].transcript;
+        // El micrófono da varias lecturas («Pepe y siete», «PPI 7»…): vale la primera que esté en la lista.
+        var lecturas = [], res = ev.results[0];
+        for (var i = 0; i < res.length; i++) lecturas.push(res[i].transcript);
+        var t = lecturas[0];
+        for (var j = 0; j < lecturas.length; j++) {
+          if (ZonasMotor.busca(lecturas[j], dir.filas).tipo !== 'nada') { t = lecturas[j]; break; }
+        }
         q.value = t;
         busca(t, true);
       };

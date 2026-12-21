@@ -9,11 +9,17 @@ var ZonasMotor = (function () {
     camino: 1, estrada: 1, praza: 1, plaza: 1, lugar: 1
   };
 
+  // El micrófono escribe los números con letras («Pepe y siete»): se pasan a cifras (castellano y gallego).
+  var NUMEROS = { uno: 1, dos: 2, dous: 2, tres: 3, cuatro: 4, catro: 4, cinco: 5, seis: 6, siete: 7, sete: 7,
+    ocho: 8, oito: 8, nueve: 9, nove: 9, diez: 10, dez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15,
+    dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19, veinte: 20 };
+
   function normaliza(texto) {
     var s = String(texto || '').toLowerCase()
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '')   // tildes y ñ -> n
       .replace(/\bs\s*\.\s*(l|a)\s*\.?\s*(u\b)?/g, function (m, a, u) { return ' s' + a + (u ? 'u' : '') + ' '; }) // S.L. S.A. S.L.U.
       .replace(/[^a-z0-9]+/g, ' ')
+      .replace(/[a-z]+/g, function (w) { return NUMEROS.hasOwnProperty(w) ? String(NUMEROS[w]) : w; })
       .replace(/([a-z])(\d)/g, '$1 $2').replace(/(\d)([a-z])/g, '$1 $2')   // «PPI7» = «PPI-7» = «ppi 7»
       .replace(/(^|\s)(?:rua|calle|c|r)\s+([a-z])(?=\s*$|\s+\d)/g, '$1calle$2');  // «Rúa A» no se queda vacía
     return s.split(' ').filter(function (p) { return p && !QUITAR[p]; }).join(' ');
